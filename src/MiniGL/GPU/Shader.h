@@ -111,6 +111,7 @@ public:
      * \brief Wait for a compute shader execution to finish. Does nothing on a non-compute shader
      */
     void Wait();
+
     #pragma endregion Methods
 
     #pragma region Uniform data

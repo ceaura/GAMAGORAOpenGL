@@ -16,25 +16,50 @@ protected:
         s.AddShaderFromFile(mgl::gpu::Shader::ShaderSource(mgl::gpu::Shader::Vertex, "shaders/default.vert"));
         s.AddShaderFromFile(mgl::gpu::Shader::ShaderSource(mgl::gpu::Shader::Fragment, "shaders/default.frag"));
         s.Create();
+        s.Bind();
 
         // meshes to draw
         //m_meshes.push_back(std::move(mgl::Mesh("resources/models/backpack.obj")));
         t = std::make_unique<mgl::gpu::Texture>(mgl::gpu::Texture::TextureTarget::Target2D, "resources/models/diffuse.jpg", true);
 
-        for (int i = 0; i < 33000; i++) {
-            float posX = static_cast<float>(i);
-            mgl::Mesh cube = mgl::Mesh::GenerateCube(posX,0,0,1);
-            m_meshes.push_back(std::move(cube));
+    // Render 99000 cubes no opti so big lag 
+        // for (int i = 0; i < 33000; i++) {
+        //     float posX = static_cast<float>(i);
+        //     mgl::Mesh cube = mgl::Mesh::GenerateCube(posX,0,0,1);
+        //     m_meshes.push_back(std::move(cube));
+        // }
+        // for (int i = 0; i < 33000; i++) {
+        //     float posY = static_cast<float>(i);
+        //     mgl::Mesh cube = mgl::Mesh::GenerateCube(0,posY,0,1);
+        //     m_meshes.push_back(std::move(cube));
+        // }
+        // for (int i = 0; i < 33000; i++) {
+        //     float posZ = static_cast<float>(i);
+        //     mgl::Mesh cube = mgl::Mesh::GenerateCube(0,0,posZ,1);
+        //     m_meshes.push_back(std::move(cube));
+        // }
+
+
+        mgl::Mesh cube = mgl::Mesh::GenerateCube(0,0,0,0.1);
+        m_meshes.push_back(std::move(cube));
+        glm::vec3 translations[100];
+        int index = 0;
+        float offset = 0.1f;
+        for(int y = -10; y < 10; y += 2)
+        {
+            for(int x = -10; x < 10; x += 2)
+            {
+                glm::vec3 translation;
+                translation.x = (float)x / 10.0f + offset;
+                translation.y = (float)y / 10.0f + offset;
+                translation.z = 0;
+                translations[index++] = translation;
+            }
         }
-        for (int i = 0; i < 33000; i++) {
-            float posY = static_cast<float>(i);
-            mgl::Mesh cube = mgl::Mesh::GenerateCube(0,posY,0,1);
-            m_meshes.push_back(std::move(cube));
-        }
-        for (int i = 0; i < 33000; i++) {
-            float posZ = static_cast<float>(i);
-            mgl::Mesh cube = mgl::Mesh::GenerateCube(0,0,posZ,1);
-            m_meshes.push_back(std::move(cube));
+
+        for(unsigned int i = 0; i < 100; i++)
+        {
+            s.UniformData("offsets[" + std::to_string(i) + "]",translations[i]);
         }
 
         mgl::gpu::GLUtils::ClearColor({.2f, .2f, .2f, 1.f});

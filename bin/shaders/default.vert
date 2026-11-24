@@ -11,10 +11,13 @@ out vec3 position;
 out vec3 normal;
 out vec2 texcoord;
 
+uniform vec3 offsets[100];
+
 void main() {
+    vec3 pos =  offsets[gl_InstanceID];
     normal = iNorm;
     texcoord = iTexcoord;
-    vec4 positionCS = projectionMatrix * viewMatrix * vec4(iPos, 1.f);
+    vec4 positionCS = projectionMatrix * viewMatrix * vec4(iPos + pos, 1.f);
     position = iPos; // multioply by model matrix when we have one
     gl_Position = positionCS;
 }
