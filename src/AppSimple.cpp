@@ -18,8 +18,15 @@ protected:
         s.Create();
 
         // meshes to draw
-        m_meshes.push_back(std::move(mgl::Mesh("resources/models/backpack.obj")));
+        //m_meshes.push_back(std::move(mgl::Mesh("resources/models/backpack.obj")));
         t = std::make_unique<mgl::gpu::Texture>(mgl::gpu::Texture::TextureTarget::Target2D, "resources/models/diffuse.jpg", true);
+
+        mgl::Mesh cube = mgl::Mesh::GenerateCube(5,0,0,1);
+        mgl::Mesh cube2 = mgl::Mesh::GenerateCube(0,5,0,1);
+        mgl::Mesh cube3 = mgl::Mesh::GenerateCube(0,0,5,1);
+        m_meshes.push_back(std::move(cube));
+        m_meshes.push_back(std::move(cube2));
+        m_meshes.push_back(std::move(cube3));
 
         mgl::gpu::GLUtils::ClearColor({.2f, .2f, .2f, 1.f});
         mgl::gpu::GLUtils::SetDepthTesting(true);

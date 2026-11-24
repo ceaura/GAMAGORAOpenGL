@@ -147,4 +147,65 @@ namespace mgl
 
         return {vertices, indices};
     }
+
+    Mesh Mesh::GenerateCube(float centerPosX, float centerPosY, float centerPosZ, float edgeLength) {
+
+        float halfSideLength = edgeLength / 2.0f;
+
+        std::vector<VertexData> vertices =
+        {
+            // front face
+        {{centerPosX - halfSideLength, centerPosY - halfSideLength, centerPosZ + halfSideLength}, {0, 0, 1}, {0.0f, 0.0f}},
+        {{centerPosX + halfSideLength, centerPosY - halfSideLength, centerPosZ + halfSideLength}, {0, 0, 1}, {1.0f, 0.0f}},
+        {{centerPosX + halfSideLength, centerPosY + halfSideLength, centerPosZ + halfSideLength}, {0, 0, 1}, {1.0f, 1.0f}},
+        {{centerPosX - halfSideLength, centerPosY + halfSideLength, centerPosZ + halfSideLength}, {0, 0, 1}, {0.0f, 1.0f}},
+
+            // back face
+        {{centerPosX + halfSideLength, centerPosY - halfSideLength, centerPosZ - halfSideLength}, {0, 0, -1}, {0.0f, 0.0f}},
+        {{centerPosX - halfSideLength, centerPosY - halfSideLength, centerPosZ - halfSideLength}, {0, 0, -1}, {1.0f, 0.0f}},
+        {{centerPosX - halfSideLength, centerPosY + halfSideLength, centerPosZ - halfSideLength}, {0, 0, -1}, {1.0f, 1.0f}},
+        {{centerPosX + halfSideLength, centerPosY + halfSideLength, centerPosZ - halfSideLength}, {0, 0, -1}, {0.0f, 1.0f}},
+
+            // right face
+        {{centerPosX + halfSideLength, centerPosY - halfSideLength, centerPosZ + halfSideLength}, {1, 0, 0}, {0.0f, 0.0f}},
+        {{centerPosX + halfSideLength, centerPosY - halfSideLength, centerPosZ - halfSideLength}, {1, 0, 0}, {1.0f, 0.0f}},
+        {{centerPosX + halfSideLength, centerPosY + halfSideLength, centerPosZ - halfSideLength}, {1, 0, 0}, {1.0f, 1.0f}},
+        {{centerPosX + halfSideLength, centerPosY + halfSideLength, centerPosZ + halfSideLength}, {1, 0, 0}, {0.0f, 1.0f}},
+
+
+            // left face
+        {{centerPosX - halfSideLength, centerPosY - halfSideLength, centerPosZ - halfSideLength}, {-1, 0, 0}, {0.0f, 0.0f}},
+        {{centerPosX - halfSideLength, centerPosY - halfSideLength, centerPosZ + halfSideLength}, {-1, 0, 0}, {1.0f, 0.0f}},
+        {{centerPosX - halfSideLength, centerPosY + halfSideLength, centerPosZ + halfSideLength}, {-1, 0, 0}, {1.0f, 1.0f}},
+        {{centerPosX - halfSideLength, centerPosY + halfSideLength, centerPosZ - halfSideLength}, {-1, 0, 0}, {0.0f, 1.0f}},
+
+            // top face
+        {{centerPosX - halfSideLength, centerPosY + halfSideLength, centerPosZ + halfSideLength}, {0, 1, 0}, {0.0f, 0.0f}},
+        {{centerPosX + halfSideLength, centerPosY + halfSideLength, centerPosZ + halfSideLength}, {0, 1, 0}, {1.0f, 0.0f}},
+        {{centerPosX + halfSideLength, centerPosY + halfSideLength, centerPosZ - halfSideLength}, {0, 1, 0}, {1.0f, 1.0f}},
+        {{centerPosX - halfSideLength, centerPosY + halfSideLength, centerPosZ - halfSideLength}, {0, 1, 0}, {0.0f, 1.0f}},
+
+            // bottom face
+        {{centerPosX - halfSideLength, centerPosY - halfSideLength, centerPosZ - halfSideLength}, {0, -1, 0}, {0.0f, 0.0f}},
+        {{centerPosX + halfSideLength, centerPosY - halfSideLength, centerPosZ - halfSideLength}, {0, -1, 0}, {1.0f, 0.0f}},
+        {{centerPosX + halfSideLength, centerPosY - halfSideLength, centerPosZ + halfSideLength}, {0, -1, 0}, {1.0f, 1.0f}},
+        {{centerPosX - halfSideLength, centerPosY - halfSideLength, centerPosZ + halfSideLength}, {0, -1, 0}, {0.0f, 1.0f}},
+};
+
+        std::vector<uint32_t> indices;
+
+        for (int i = 0; i < 6; i++) {
+            int base = i * 4;
+
+            indices.push_back(base);
+            indices.push_back(base+1);
+            indices.push_back(base+2);
+
+            indices.push_back(base);
+            indices.push_back(base+2);
+            indices.push_back(base+3);
+        }
+
+        return {vertices, indices};
+    }
 } // mgl
