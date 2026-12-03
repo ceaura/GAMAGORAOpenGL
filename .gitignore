@@ -1,4 +1,5 @@
 .idea/
+.vs/
 cmake-build-release/
 cmake-build-debug/
 # ignore bin but keep resources/shaders
@@ -7,3 +8,4 @@ bin/*
 !bin/shaders
 !bin/resources
 /src/MiniGLConfig.h
+out/

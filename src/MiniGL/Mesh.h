@@ -62,8 +62,11 @@ private:
     std::vector<uint32_t> m_indices;
 
     /** \brief Buffers that will store vertices and indices data */
-    gpu::Buffer m_buffer, m_indexBuffer;
+    gpu::Buffer m_buffer, m_indexBuffer, m_instanceBuffer;
     gpu::Vao m_vao;
+
+	unsigned int m_instanceCount;
+
     #pragma endregion Members
 public:
     /**
@@ -83,6 +86,8 @@ public:
      * Sets up our buffer datas, their VAO and sends them to the GPU
      */
     void SetupGPU();
+
+    void SetupInstanceData(std::vector<glm::vec3>& offsets, unsigned int instanceCount);
 
     void Draw() const;
 

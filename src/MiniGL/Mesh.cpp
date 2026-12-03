@@ -11,6 +11,7 @@ namespace mgl
     Mesh::Mesh(const char *filename)
         : m_buffer(gpu::Buffer::BufferType::Vertex)
         , m_indexBuffer(gpu::Buffer::BufferType::Index)
+		, m_instanceBuffer(gpu::Buffer::BufferType::Vertex)
     {
         tinyobj::ObjReaderConfig reader_config;
 
@@ -102,6 +103,7 @@ namespace mgl
         , m_indices(std::move(indices))
         , m_buffer(gpu::Buffer::BufferType::Vertex)
         , m_indexBuffer(gpu::Buffer::BufferType::Index)
+        , m_instanceBuffer(gpu::Buffer::BufferType::Vertex)
     {
         SetupGPU();
     }
@@ -123,11 +125,21 @@ namespace mgl
         m_indexBuffer.Bind();
         m_indexBuffer.Write(sizeof(uint32_t) * m_indices.size(), m_indices.data(), gpu::Buffer::BufferUsage::StaticDraw);
 
-        m_vao.SetAttribute(0, gpu::GLUtils::DataType::Float, 0, 3, sizeof(VertexData)); // positions
-        m_vao.SetAttribute(1, gpu::GLUtils::DataType::Float, offsetof(VertexData, normal), 3, sizeof(VertexData)); // normals
-        m_vao.SetAttribute(2, gpu::GLUtils::DataType::Float, offsetof(VertexData, texcoord), 2, sizeof(VertexData)); // texcoords
 
+        m_vao.SetAttribute(0, gpu::GLUtils::DataType::Float, 0, 3, sizeof(VertexData) + sizeof(glm::vec3)); // positions
+        m_vao.SetAttribute(1, gpu::GLUtils::DataType::Float, offsetof(VertexData, normal), 3, sizeof(VertexData) + sizeof(glm::vec3)); // normals
+        m_vao.SetAttribute(2, gpu::GLUtils::DataType::Float, offsetof(VertexData, texcoord), 2, sizeof(VertexData) + sizeof(glm::vec3)); // texcoords
+		m_instanceBuffer.Bind();
+        m_vao.SetAttribute(3, gpu::GLUtils::DataType::Float, sizeof(glm::vec3) + sizeof(glm::vec3)+ sizeof(glm::vec2), 3, sizeof(VertexData) + sizeof(glm::vec3)); // positions
+        glVertexAttribDivisor(2, 1);
         m_vao.Unbind();
+    }
+
+    void Mesh::SetupInstanceData(std::vector<glm::vec3>& offsets, unsigned int instanceCount)
+    {
+        m_instanceCount = instanceCount;
+        m_instanceBuffer.Bind();
+        m_instanceBuffer.Write(sizeof(glm::vec3) * instanceCount, offsets.data(), gpu::Buffer::BufferUsage::StaticDraw);
     }
 
     Mesh Mesh::GeneratePlane(float halfSize)
