@@ -111,7 +111,7 @@ namespace mgl
     void Mesh::Draw() const
     {
         m_vao.Bind();
-        glDrawElementsInstanced(GL_TRIANGLES, m_indices.size(), gpu::GLUtils::GetDataType(gpu::GLUtils::DataType::UnsignedInt),nullptr,100);
+        glDrawElementsInstanced(GL_TRIANGLES, m_indices.size(), gpu::GLUtils::GetDataType(gpu::GLUtils::DataType::UnsignedInt),nullptr,m_instanceCount);
         //glDrawElements(GL_TRIANGLES, m_indices.size(), gpu::GLUtils::GetDataType(gpu::GLUtils::DataType::UnsignedInt), nullptr);
         m_vao.Unbind();
     }

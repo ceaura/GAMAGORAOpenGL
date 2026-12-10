@@ -39,26 +39,6 @@ protected:
         //     m_meshes.push_back(std::move(cube));
         // }
 
-        const int instanceCount = 100;
-        std::vector<glm::vec3> translations(instanceCount);
-        int index = 0;
-        float offset = 0.1f;
-        for (int y = -10; y < 10; y += 2)
-        {
-            for (int x = -10; x < 10; x += 2)
-            {
-                glm::vec3 translation;
-                translation.x = (float)x / 10.0f + offset;
-                translation.y = (float)y / 10.0f + offset;
-                translation.z = 0;
-                translations[index++] = translation;
-            }
-        }
-
-        mgl::Mesh cube = mgl::Mesh::GenerateCube(0,0,0,0.1);
-        m_meshes.push_back(std::move(cube));
-        cube.SetupInstanceData(translations, instanceCount);
-
         /*
         glm::vec3 translations[100];
         int index = 0;
@@ -80,6 +60,26 @@ protected:
             s.UniformData("offsets[" + std::to_string(i) + "]",translations[i]);
         }
         */
+
+        const int instanceCount = 100;
+        std::vector<glm::vec3> translations(instanceCount);
+        int index = 0;
+        float offset = 0.1f;
+        for (int y = -10; y < 10; y += 2)
+        {
+            for (int x = -10; x < 10; x += 2)
+            {
+                glm::vec3 translation;
+                translation.x = (float)x / 10.0f + offset;
+                translation.y = (float)y / 10.0f + offset;
+                translation.z = 0;
+                translations[index++] = translation;
+            }
+        }
+
+        mgl::Mesh cube = mgl::Mesh::GenerateCube(0,0,0,0.1);
+        cube.SetupInstanceData(translations, instanceCount);
+        m_meshes.push_back(std::move(cube));
 
         mgl::gpu::GLUtils::ClearColor({.2f, .2f, .2f, 1.f});
         mgl::gpu::GLUtils::SetDepthTesting(true);
