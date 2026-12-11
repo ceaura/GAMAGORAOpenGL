@@ -30,7 +30,6 @@ protected:
             .wrapMode = mgl::gpu::Texture::WrapMode::ClampToEdge
         };
         m_pingColorTexture = std::make_shared<mgl::gpu::Texture>(pingColorDesc);
-        m_pingColorTexture->AllocateMipmapsStorage(4);
 
         mgl::gpu::Texture::TextureDesc pingDepthDesc =
         {
@@ -63,7 +62,6 @@ protected:
             .wrapMode = mgl::gpu::Texture::WrapMode::ClampToEdge
         };
         m_pongColorTexture = std::make_shared<mgl::gpu::Texture>(pongColorDesc);
-        m_pongColorTexture->AllocateMipmapsStorage(4);
 
         mgl::gpu::Texture::TextureDesc pongDepthDesc =
         {
@@ -97,45 +95,6 @@ protected:
         // meshes to draw
         //m_meshes.push_back(std::move(mgl::Mesh("resources/models/backpack.obj")));
         t = std::make_unique<mgl::gpu::Texture>(mgl::gpu::Texture::TextureTarget::Target2D, "resources/models/diffuse.jpg", true);
-
-    // Render 99000 cubes no opti so big lag 
-        // for (int i = 0; i < 33000; i++) {
-        //     float posX = static_cast<float>(i);
-        //     mgl::Mesh cube = mgl::Mesh::GenerateCube(posX,0,0,1);
-        //     m_meshes.push_back(std::move(cube));
-        // }
-        // for (int i = 0; i < 33000; i++) {
-        //     float posY = static_cast<float>(i);
-        //     mgl::Mesh cube = mgl::Mesh::GenerateCube(0,posY,0,1);
-        //     m_meshes.push_back(std::move(cube));
-        // }
-        // for (int i = 0; i < 33000; i++) {
-        //     float posZ = static_cast<float>(i);
-        //     mgl::Mesh cube = mgl::Mesh::GenerateCube(0,0,posZ,1);
-        //     m_meshes.push_back(std::move(cube));
-        // }
-
-        /*
-        glm::vec3 translations[100];
-        int index = 0;
-        float offset = 0.1f;
-        for(int y = -10; y < 10; y += 2)
-        {
-            for(int x = -10; x < 10; x += 2)
-            {
-                glm::vec3 translation;
-                translation.x = (float)x / 10.0f + offset;
-                translation.y = (float)y / 10.0f + offset;
-                translation.z = 0;
-                translations[index++] = translation;
-            }
-        }
-
-        for(unsigned int i = 0; i < 100; i++)
-        {
-            s.UniformData("offsets[" + std::to_string(i) + "]",translations[i]);
-        }
-        */
 
         const int instanceCount = 100;
         std::vector<glm::vec3> translations(instanceCount);
@@ -187,22 +146,6 @@ protected:
 
         // blur shader
         compute.Bind();
-        // first pass
-        /*
-        m_pongColorTexture->BindImage(0, 0, mgl::gpu::GLUtils::Access::Write);
-        compute.UniformData("framebuffer", 1);
-        m_pingColorTexture->Bind(1);
-        compute.UniformData("passNmb", 0);
-        compute.Dispatch(m_window.Width()/8, m_window.Height()/8, 1);
-        compute.Wait();
-
-        // second pass
-        m_pingColorTexture->BindImage(0, 0, mgl::gpu::GLUtils::Access::Write);
-        compute.UniformData("framebuffer", 1);
-        m_pongColorTexture->Bind(1);
-        compute.UniformData("passNmb", 1);
-        compute.Dispatch(m_window.Width() / 8, m_window.Height() / 8, 1);
-        compute.Wait();*/
 
         int pass;
         for (pass = 0; pass < 6; pass++)
@@ -224,14 +167,13 @@ protected:
         }
         mgl::gpu::GLUtils::SetViewportSize(m_window.Width(), m_window.Height());
 
+        // On pense que le problème est ici on passe la texture et le framebuffer mais rien en output
         postProcess.Bind();
         postProcess.UniformData("framebuffer", 0);
         if (pass % 2 == 0) m_pingColorTexture->Bind(0);
         else m_pongColorTexture->Bind(0);
         screen->Draw();
 
-        //mgl::gpu::Framebuffer::Attachment whatToCopy = mgl::gpu::Framebuffer::Attachment::Color;
-        //mgl::gpu::Framebuffer::BlitFramebuffer(ping, nullptr, 0, 0, 1360, 768, 0, 0, 1360, 768, whatToCopy, mgl::gpu::Texture::Filtering::Linear);
         m_gpuDeltaTime.End();
  }
 private:
