@@ -111,8 +111,14 @@ namespace mgl
     void Mesh::Draw() const
     {
         m_vao.Bind();
-        glDrawElementsInstanced(GL_TRIANGLES, m_indices.size(), gpu::GLUtils::GetDataType(gpu::GLUtils::DataType::UnsignedInt),nullptr,m_instanceCount);
-        //glDrawElements(GL_TRIANGLES, m_indices.size(), gpu::GLUtils::GetDataType(gpu::GLUtils::DataType::UnsignedInt), nullptr);
+        glDrawElements(GL_TRIANGLES, m_indices.size(), gpu::GLUtils::GetDataType(gpu::GLUtils::DataType::UnsignedInt), nullptr);
+        m_vao.Unbind();
+    }
+
+    void Mesh::DrawInstanced() const
+    {
+        m_vao.Bind();
+        glDrawElementsInstanced(GL_TRIANGLES, m_indices.size(), gpu::GLUtils::GetDataType(gpu::GLUtils::DataType::UnsignedInt), nullptr, m_instanceCount);
         m_vao.Unbind();
     }
 
@@ -126,12 +132,12 @@ namespace mgl
         m_indexBuffer.Write(sizeof(uint32_t) * m_indices.size(), m_indices.data(), gpu::Buffer::BufferUsage::StaticDraw);
 
 
-        m_vao.SetAttribute(0, gpu::GLUtils::DataType::Float, 0, 3, sizeof(VertexData) + sizeof(glm::vec3)); // positions
-        m_vao.SetAttribute(1, gpu::GLUtils::DataType::Float, offsetof(VertexData, normal), 3, sizeof(VertexData) + sizeof(glm::vec3)); // normals
-        m_vao.SetAttribute(2, gpu::GLUtils::DataType::Float, offsetof(VertexData, texcoord), 2, sizeof(VertexData) + sizeof(glm::vec3)); // texcoords
+        m_vao.SetAttribute(0, gpu::GLUtils::DataType::Float, 0, 3, sizeof(VertexData)); // positions
+        m_vao.SetAttribute(1, gpu::GLUtils::DataType::Float, offsetof(VertexData, normal), 3, sizeof(VertexData)); // normals
+        m_vao.SetAttribute(2, gpu::GLUtils::DataType::Float, offsetof(VertexData, texcoord), 2, sizeof(VertexData)); // texcoords
 		m_instanceBuffer.Bind();
-        m_vao.SetAttribute(3, gpu::GLUtils::DataType::Float, sizeof(glm::vec3) + sizeof(glm::vec3)+ sizeof(glm::vec2), 3, sizeof(VertexData) + sizeof(glm::vec3)); // positions
-        glVertexAttribDivisor(2, 1);
+        m_vao.SetAttribute(3, gpu::GLUtils::DataType::Float, 0, 3, sizeof(glm::vec3));
+        glVertexAttribDivisor(3, 1);
         m_vao.Unbind();
     }
 

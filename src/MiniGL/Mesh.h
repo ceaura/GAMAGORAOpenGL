@@ -65,7 +65,7 @@ private:
     gpu::Buffer m_buffer, m_indexBuffer, m_instanceBuffer;
     gpu::Vao m_vao;
 
-	unsigned int m_instanceCount;
+    uint32_t m_instanceCount{ 1 };
 
     #pragma endregion Members
 public:
@@ -90,6 +90,8 @@ public:
     void SetupInstanceData(std::vector<glm::vec3>& offsets, unsigned int instanceCount);
 
     void Draw() const;
+
+    void DrawInstanced() const;
 
     #pragma region Static helpers
     static Mesh GeneratePlane(float halfSize);

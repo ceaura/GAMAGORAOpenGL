@@ -1,0 +1,116 @@
+#version 460
+
+#define PI 3.14159265359
+
+layout(rgba32f, binding = 0) writeonly uniform image2D imgOut;
+uniform sampler2D framebuffer;
+uniform int passNmb;
+
+layout(local_size_x = 8, local_size_y = 8, local_size_z = 1) in;
+
+vec3 boxBlur(ivec2 kernel)
+{
+    vec3 pixelColor = vec3(0, 0, 0);
+    vec2 size = textureSize(framebuffer, 0);
+
+    for (int x = -kernel.x/2; x <= kernel.x/2; x++)
+    {
+        for (int y = -kernel.y/2; y <= kernel.y/2; y++)
+        {
+            ivec2 pixel = ivec2(gl_GlobalInvocationID.xy + ivec2(x, y));
+            vec2 uv = (pixel + ivec2(0.5, 0.5)) / size;
+            pixelColor += texture(framebuffer, uv).xyz;
+        }
+    }
+
+    return pixelColor / (kernel.x * kernel.y);
+}
+
+vec3 boxBlurSeperated(int kernel, bool isSecondPass)
+{
+    vec3 pixelColor = vec3(0, 0, 0);
+    vec2 size = textureSize(framebuffer, 0);
+    ivec2 axe = isSecondPass ? ivec2(1, 0) : ivec2(0, 1);
+
+    for (int i = -kernel/2; i <= kernel/2; i++)
+    {
+        ivec2 pixel = ivec2(gl_GlobalInvocationID.xy + (axe * i));
+        vec2 uv = (pixel + ivec2(0.5, 0.5)) / size;
+        pixelColor += texture(framebuffer, uv).xyz;
+    }
+
+    return pixelColor / kernel;
+}
+
+vec3 gaussianBlur(ivec2 kernel, int std)
+{
+    vec3 pixelColor = vec3(0, 0, 0);
+    float totalWeight = 0;
+    vec2 size = textureSize(framebuffer, 0);
+
+    for (int x = -kernel.x/2; x <= kernel.x/2; x++)
+    {
+        for (int y = -kernel.y/2; y <= kernel.y/2; y++)
+        {
+            ivec2 pixel = ivec2(gl_GlobalInvocationID.xy + ivec2(x, y));
+            float weight = (1/(2*PI*pow(std, 2))) * exp((-(pow(x, 2) * pow(y, 2)))/(2*pow(std, 2)));
+            vec2 uv = (pixel + ivec2(0.5, 0.5)) / size;
+            pixelColor += texture(framebuffer, uv).xyz * weight;
+            totalWeight += weight;
+        }
+    }
+
+    return pixelColor / totalWeight;
+}
+
+vec3 gaussianBlurSeperated(int kernel, int std, bool isSecondPass)
+{
+    vec3 pixelColor = vec3(0, 0, 0);
+    float totalWeight = 0;
+    vec2 size = textureSize(framebuffer, 0);
+    ivec2 axe = isSecondPass ? ivec2(1, 0) : ivec2(0, 1);
+    
+    for (int i = -kernel/2; i <= kernel/2; i++)
+    {
+        ivec2 pixel = ivec2(gl_GlobalInvocationID.xy + (axe * i));
+        float weight = (1/(2*PI*pow(std, 2))) * exp((-(pow(i, 2)))/(2*pow(std, 2)));
+        vec2 uv = (pixel + ivec2(0.5, 0.5)) / size;
+        pixelColor += texture(framebuffer, uv).xyz * weight;
+        totalWeight += weight;
+    }
+
+    return pixelColor / totalWeight;
+}
+
+vec3 kawaseBlur(int pass)
+{
+    vec3 pixelColor = vec3(0, 0, 0);
+    vec2 size = textureSize(framebuffer, 0);
+    vec2 pixel = ivec2(gl_GlobalInvocationID.xy) + vec2(0.5, 0.5);
+    int offset = pass/3;
+
+    for (int x = -1; x <= 1; x += 2)
+    {
+        for (int y = -1; y <= 1; y += 2)
+        {
+            vec2 corner = pixel + vec2(x * (pass + 0.5 - offset), y * (pass + 0.5 - offset));
+            vec2 uv = corner / size;
+            pixelColor += texture(framebuffer, uv).xyz;
+        }
+    }
+
+    return pixelColor / 4.0;
+}
+
+
+void main()
+{
+    ivec2 pixel = ivec2(gl_GlobalInvocationID.xy);
+    //vec3 pixelColor = boxBlur(ivec2(41, 41));
+    //vec3 pixelColor = gaussianBlur(ivec2(41, 41), 7);
+    //vec3 pixelColor = boxBlurSeperated(41, passNmb != 0);
+    //vec3 pixelColor = gaussianBlurSeperated(41, 7, passNmb != 0);
+    vec3 pixelColor = kawaseBlur(passNmb);
+
+    imageStore(imgOut, pixel, vec4(pixelColor.x, pixelColor.y, pixelColor.z, 1));
+}
