@@ -96,19 +96,22 @@ protected:
         //m_meshes.push_back(std::move(mgl::Mesh("resources/models/backpack.obj")));
         t = std::make_unique<mgl::gpu::Texture>(mgl::gpu::Texture::TextureTarget::Target2D, "resources/models/diffuse.jpg", true);
 
-        const int instanceCount = 100;
+        const int instanceCount = 1000000;
         std::vector<glm::vec3> translations(instanceCount);
         int index = 0;
-        float offset = 0.1f;
-        for (int y = -10; y < 10; y += 2)
+        float offset = 0.5f;
+        for (int y = -10; y < 100; y += 2)
         {
-            for (int x = -10; x < 10; x += 2)
+            for (int x = -10; x < 100; x += 2)
             {
-                glm::vec3 translation;
-                translation.x = (float)x / 10.0f + offset;
-                translation.y = (float)y / 10.0f + offset;
-                translation.z = 0;
-                translations[index++] = translation;
+                for (int z = -10; z < 100; z += 2) {
+
+                    glm::vec3 translation;
+                    translation.x = (float)x / 10.0f + offset;
+                    translation.y = (float)y / 10.0f + offset;
+                    translation.z = (float)z / 10.0f + offset;
+                    translations[index++] = translation;
+                }
             }
         }
 
